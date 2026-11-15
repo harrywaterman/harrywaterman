@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <div class="brand">
+        <div class="logo">Clout</div>
+        <p class="tag">Which got more attention? Guess whether each thing got more or fewer Wikipedia views than the last, and keep the streak going.</p>
+        <p class="window" id="windowLabel"></p>
+      </div>
+
+      <button class="daily" id="dailyBtn">
+        <span class="daily-k">Daily run</span>
+        <span class="daily-t" id="dailyTitle">Same 40 matchups for everyone today</span>
+        <span class="daily-best" id="dailyBest"></span>
+      </button>
+
+      <div class="style-row">
+        <div class="seg" id="styleSeg" role="tablist">
+          <button data-style="classic" role="tab">Classic</button>
+          <button data-style="infinite" role="tab">Infinite</button>
+        </div>
+        <span class="style-note" id="styleNote"></span>
+      </div>
+      <div class="modes" id="modes"></div>
+
+      <details class="how">
+        <summary>How it works</summary>
+        <ul>
+          <li>The left card shows how many times its Wikipedia article was viewed over the last 30 days. Decide whether the right card got <b>more</b> or <b>fewer</b>.</li>
+          <li>Classic: one wrong answer ends the run. Infinite: misses only reset your streak, and the game keeps going until you stop it with ←. Matchups get closer the longer your streak runs.</li>
+          <li>After each guess you see both 30-day trend lines and how each one moved against the 30 days before.</li>
+          <li>Keys: <kbd>↑</kbd> or <kbd>H</kbd> for more, <kbd>↓</kbd> or <kbd>L</kbd> for fewer, <kbd>Enter</kbd> to continue.</li>
+          <li>Views are human traffic (bots filtered) to English Wikipedia, which tracks what people are looking up in a given month. It is a stand-in for search volume, not Google data.</li>
+        </ul>
+      </details>
+      <p class="foot">Data, text and images from Wikipedia and Wikimedia Commons. <span id="poolCount"></span></p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <header class="hud">
+      <button class="hud-btn" id="quitBtn" aria-label="Back to menu">←</button>
+      <div class="hud-mode" id="hudMode"></div>
+      <div class="hud-scores">
+        <div id="accBox" hidden><span class="k">Right</span><span class="v" id="acc">0/0</span></div>
+        <div><span class="k" id="scoreLabel">Score</span><span class="v" id="score">0</span></div>
+        <div><span class="k">Best</span><span class="v" id="best">0</span></div>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="track" id="track"></div>
+      <div class="seam"><div class="seam-dot" id="seamDot">or</div></div>
+    </div>
+  </section>
+
+  <!-- OVER -->
+  <section id="over" class="screen">
+    <div class="over-inner">
+      <div class="over-k" id="overKicker">Run over</div>
+      <div class="over-score" id="overScore">0</div>
+      <div class="over-sub" id="overSub"></div>
+      <div class="over-miss" id="overMiss"></div>
+      <div class="over-actions">
+        <button class="btn primary" id="againBtn">Play again</button>
+        <button class="btn" id="shareBtn">Copy result</button>
+        <button class="btn ghost" id="menuBtn">Menu</button>
+      </div>
+      <div class="recap" id="recap"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ export default function Rithmetic() {
         <div>
           <p><a href="https://dangerous-multiplayer.fly.dev/" target="_blank" rel="noopener noreferrer">Dangerous Multiplayer</a></p>
           <p><a href="/dating" target="_blank" rel="noopener noreferrer">Situationship</a></p>
+          <p><a href="/clout" target="_blank" rel="noopener noreferrer">Clout</a></p>
         </div>
       </div>
     </>
