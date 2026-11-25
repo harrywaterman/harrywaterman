@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE INTELLIGENCE EXPLOSION</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f0ff;
+            --secondary: #ff006e;
+            --tertiary: #8338ec;
+            --warning: #ff9500;
+            --dark: #0a0a0f;
+            --darker: #050508;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: white;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s, border-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Individual Slides */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.9);
+            padding: 60px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .slide.exit-left {
+            transform: translateX(-100%) rotateY(-15deg);
+            opacity: 0;
+        }
+
+        .slide.exit-right {
+            transform: translateX(100%) rotateY(15deg);
+            opacity: 0;
+        }
+
+        /* Background Effects */
+        .bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* Particle System */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            animation: particleFloat 8s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-100vh) scale(1); }
+        }
+
+        /* Neural Network Background */
+        .neural-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        /* Typography */
+        .mega-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 12vw, 10rem);
+            font-weight: 900;
+            text-align: center;
+            line-height: 1;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--tertiary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titlePulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 60px rgba(0,240,255,0.5));
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { filter: drop-shadow(0 0 60px rgba(0,240,255,0.5)); }
+            50% { filter: drop-shadow(0 0 100px rgba(255,0,110,0.8)); }
+        }
+
+        .subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: rgba(255,255,255,0.6);
+            margin-top: 30px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 6vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .content-text {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            max-width: 1000px;
+            text-align: center;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.85);
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            -webkit-text-fill-color: var(--primary);
+        }
+
+        .glitch::after {
+            animation: glitch-2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            -webkit-text-fill-color: var(--secondary);
+        }
+
+        @keyframes glitch-1 {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-3px); }
+            40% { transform: translateX(3px); }
+            60% { transform: translateX(-1px); }
+            80% { transform: translateX(2px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes glitch-2 {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(3px); }
+            40% { transform: translateX(-3px); }
+            60% { transform: translateX(1px); }
+            80% { transform: translateX(-2px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Stats Display */
+        .stats-container {
+            display: flex;
+            gap: 60px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0,240,255,0.05);
+            border: 1px solid rgba(0,240,255,0.2);
+            border-radius: 20px;
+            min-width: 200px;
+            transform: translateY(50px);
+            opacity: 0;
+            animation: statReveal 0.8s forwards;
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.2s; }
+        .stat-box:nth-child(2) { animation-delay: 0.4s; }
+        .stat-box:nth-child(3) { animation-delay: 0.6s; }
+        .stat-box:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes statReveal {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), var(--tertiary), transparent);
+        }
+
+        .timeline-item {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            text-align: center;
+            opacity: 0;
+            animation: timelineReveal 0.6s forwards;
+        }
+
+        @keyframes timelineReveal {
+            to { opacity: 1; }
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            position: relative;
+            animation: dotPulse 2s infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,240,255,0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(0,240,255,0); }
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .timeline-event {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            max-width: 150px;
+        }
+
+        /* Exponential Graph */
+        .graph-container {
+            width: 100%;
+            max-width: 900px;
+            height: 400px;
+            position: relative;
+            margin-top: 40px;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .graph-line {
+            fill: none;
+            stroke: url(#graphGradient);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 3s forwards ease-out;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .graph-fill {
+            fill: url(#fillGradient);
+            opacity: 0;
+            animation: graphFadeIn 1s 2s forwards;
+        }
+
+        @keyframes graphFadeIn {
+            to { opacity: 0.3; }
+        }
+
+        /* Quote Slide */
+        .quote {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-style: italic;
+            max-width: 900px;
+            text-align: center;
+            line-height: 1.6;
+            position: relative;
+            padding: 40px;
+        }
+
+        .quote::before {
+            content: '"';
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8rem;
+            position: absolute;
+            top: -40px;
+            left: -20px;
+            color: var(--primary);
+            opacity: 0.3;
+        }
+
+        .quote-author {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-style: normal;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(0,240,255,0.1) 0%, rgba(131,56,236,0.1) 100%);
+            border: 1px solid rgba(0,240,255,0.2);
+            border-radius: 20px;
+            padding: 30px;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: cardReveal 0.6s forwards;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0,240,255,0.2);
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes cardReveal {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .card-text {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .progress-dot:hover {
+            background: var(--secondary);
+            transform: scale(1.3);
+        }
+
+        /* Navigation */
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1000;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .nav-arrow:hover {
+            border-color: var(--primary);
+            background: rgba(0,240,255,0.1);
+            box-shadow: 0 0 30px rgba(0,240,255,0.3);
+        }
+
+        .nav-arrow.prev { left: 30px; }
+        .nav-arrow.next { right: 30px; }
+
+        .nav-arrow svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: white;
+            stroke-width: 2;
+        }
+
+        /* Countdown Timer */
+        .countdown {
+            display: flex;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .countdown-item {
+            text-align: center;
+        }
+
+        .countdown-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(0,240,255,0.5);
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        /* Comparison Bars */
+        .comparison {
+            width: 100%;
+            max-width: 800px;
+            margin-top: 40px;
+        }
+
+        .comparison-item {
+            margin-bottom: 30px;
+        }
+
+        .comparison-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .comparison-bar {
+            height: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-fill {
+            height: 100%;
+            border-radius: 15px;
+            position: relative;
+            width: 0;
+            animation: barFill 2s forwards ease-out;
+        }
+
+        @keyframes barFill {
+            to { width: var(--width); }
+        }
+
+        /* Orbiting Elements */
+        .orbit-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 40px 0;
+        }
+
+        .orbit-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 0 60px rgba(0,240,255,0.5);
+            animation: centerPulse 2s infinite;
+        }
+
+        @keyframes centerPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .orbit-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(0,240,255,0.3);
+            border-radius: 50%;
+        }
+
+        .orbit-ring:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            margin: -100px 0 0 -100px;
+            animation: orbitSpin 10s linear infinite;
+        }
+
+        .orbit-ring:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            margin: -150px 0 0 -150px;
+            animation: orbitSpin 15s linear infinite reverse;
+        }
+
+        .orbit-ring:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            margin: -200px 0 0 -200px;
+            animation: orbitSpin 20s linear infinite;
+        }
+
+        @keyframes orbitSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .orbit-node {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--secondary);
+            border-radius: 50%;
+            top: -20px;
+            left: 50%;
+            margin-left: -20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Warning/Impact Slide */
+        .warning-box {
+            background: linear-gradient(135deg, rgba(255,0,110,0.1), rgba(255,149,0,0.1));
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            text-align: center;
+            animation: warningPulse 2s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255,0,110,0.3); }
+            50% { box-shadow: 0 0 60px rgba(255,0,110,0.6); }
+        }
+
+        /* Typewriter Effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 3px solid var(--primary);
+            white-space: nowrap;
+            animation: typing 3s steps(40) forwards, blink 0.7s infinite;
+            max-width: fit-content;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        /* 3D Rotating Cube */
+        .cube-container {
+            perspective: 1000px;
+            width: 200px;
+            height: 200px;
+            margin: 40px;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: cubeRotate 10s infinite linear;
+        }
+
+        @keyframes cubeRotate {
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--primary);
+            background: rgba(0,240,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            backface-visibility: visible;
+        }
+
+        .cube-face:nth-child(1) { transform: rotateY(0deg) translateZ(100px); }
+        .cube-face:nth-child(2) { transform: rotateY(180deg) translateZ(100px); }
+        .cube-face:nth-child(3) { transform: rotateY(90deg) translateZ(100px); }
+        .cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(100px); }
+        .cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(100px); }
+        .cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(100px); }
+
+        /* Slide-specific backgrounds */
+        .slide-dark {
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 100%);
+        }
+
+        .slide-gradient-1 {
+            background: radial-gradient(ellipse at top left, rgba(0,240,255,0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom right, rgba(255,0,110,0.15) 0%, transparent 50%),
+                        var(--darker);
+        }
+
+        .slide-gradient-2 {
+            background: radial-gradient(ellipse at center, rgba(131,56,236,0.2) 0%, transparent 60%),
+                        var(--darker);
+        }
+
+        /* Number counter animation */
+        .counter {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Flying text */
+        .fly-in {
+            opacity: 0;
+            transform: translateY(100px);
+            animation: flyIn 1s forwards;
+        }
+
+        .fly-in:nth-child(1) { animation-delay: 0.1s; }
+        .fly-in:nth-child(2) { animation-delay: 0.3s; }
+        .fly-in:nth-child(3) { animation-delay: 0.5s; }
+
+        @keyframes flyIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scanline effect */
+        .scanlines::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.1),
+                rgba(0,0,0,0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+        }
+
+        /* Hexagon grid background */
+        .hex-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2300f0ff' fill-opacity='0.4'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Floating elements */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Explosion effect */
+        .explosion-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .explosion-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            animation: explode 2s infinite;
+        }
+
+        .explosion-ring:nth-child(1) { animation-delay: 0s; }
+        .explosion-ring:nth-child(2) { animation-delay: 0.5s; }
+        .explosion-ring:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes explode {
+            0% {
+                width: 0;
+                height: 0;
+                margin: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 300px;
+                height: 300px;
+                margin: -150px 0 0 -150px;
+                opacity: 0;
+            }
+        }
+
+        /* Slide number */
+        .slide-number {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.3);
+            z-index: 1000;
+        }
+
+        /* Key message highlight */
+        .highlight {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .highlight-secondary {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        /* Morphing blob */
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            opacity: 0.1;
+            filter: blur(60px);
+            animation: morphBlob 8s ease-in-out infinite;
+        }
+
+        @keyframes morphBlob {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+            50% { border-radius: 50% 60% 30% 70% / 40% 40% 60% 50%; }
+            75% { border-radius: 40% 50% 60% 50% / 60% 50% 40% 60%; }
+        }
+
+        /* Comparison split */
+        .split-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            gap: 40px;
+        }
+
+        .split-side {
+            flex: 1;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .split-left {
+            background: linear-gradient(135deg, rgba(0,240,255,0.1), transparent);
+            border: 1px solid rgba(0,240,255,0.3);
+        }
+
+        .split-right {
+            background: linear-gradient(135deg, rgba(255,0,110,0.1), transparent);
+            border: 1px solid rgba(255,0,110,0.3);
+        }
+
+        /* Animated list */
+        .animated-list {
+            list-style: none;
+            text-align: left;
+            max-width: 800px;
+        }
+
+        .animated-list li {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: listSlide 0.6s forwards;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.3rem;
+        }
+
+        .animated-list li:nth-child(1) { animation-delay: 0.2s; }
+        .animated-list li:nth-child(2) { animation-delay: 0.4s; }
+        .animated-list li:nth-child(3) { animation-delay: 0.6s; }
+        .animated-list li:nth-child(4) { animation-delay: 0.8s; }
+        .animated-list li:nth-child(5) { animation-delay: 1s; }
+
+        @keyframes listSlide {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .list-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Final slide special effect */
+        .finale-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .finale-glow {
+            animation: finaleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes finaleGlow {
+            from {
+                text-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+            }
+            to {
+                text-shadow: 0 0 40px var(--secondary), 0 0 80px var(--secondary), 0 0 120px var(--tertiary);
+            }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .nav-arrow {
+                width: 45px;
+                height: 45px;
+            }
+
+            .nav-arrow.prev { left: 10px; }
+            .nav-arrow.next { right: 10px; }
+
+            .slide {
+                padding: 30px 20px;
+            }
+
+            .stats-container {
+                gap: 20px;
+            }
+
+            .stat-box {
+                min-width: 140px;
+                padding: 20px;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .split-container {
+                flex-direction: column;
+            }
+
+            .orbit-container {
+                transform: scale(0.7);
+            }
+
+            .cube-container {
+                transform: scale(0.6);
+            }
+        }
+
+        /* Loading screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: loaderSpin 1s linear infinite;
+        }
+
+        .loader-ring::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 3px solid transparent;
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: loaderSpin 2s linear infinite reverse;
+        }
+
+        @keyframes loaderSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 30px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            letter-spacing: 0.3em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">INITIALIZING</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Slide Number -->
+    <div class="slide-number"><span id="currentSlide">01</span> / <span id="totalSlides">15</span></div>
+
+    <!-- Navigation -->
+    <div class="nav-arrow prev" onclick="prevSlide()">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </div>
+    <div class="nav-arrow next" onclick="nextSlide()">
+        <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </div>
+
+    <!-- Progress Dots -->
+    <div class="progress-container" id="progressContainer"></div>
+
+    <!-- Presentation -->
+    <div class="presentation" id="presentation">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide slide-gradient-1 active" data-slide="1">
+            <div class="blob" style="top: -200px; left: -200px;"></div>
+            <div class="blob" style="bottom: -200px; right: -200px; animation-delay: -4s;"></div>
+            <div class="hex-grid"></div>
+            <h1 class="mega-title glitch" data-text="INTELLIGENCE EXPLOSION">INTELLIGENCE EXPLOSION</h1>
+            <p class="subtitle typewriter">The Last Invention Humanity Will Ever Need to Make</p>
+            <div class="explosion-container" style="margin-top: 60px;">
+                <div class="explosion-ring"></div>
+                <div class="explosion-ring"></div>
+                <div class="explosion-ring"></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Where We Are -->
+        <div class="slide slide-dark" data-slide="2">
+            <div class="bg-grid"></div>
+            <h2 class="section-title fly-in">WHERE WE ARE NOW</h2>
+            <p class="content-text fly-in">In just <span class="highlight">24 months</span>, AI went from party trick to existential consideration.</p>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-number" data-count="1000">0</div>
+                    <div class="stat-label">× Compute Growth<br>(per decade)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" data-count="175">0</div>
+                    <div class="stat-label">Billion Parameters<br>(GPT-4 Class)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" data-count="90">0</div>
+                    <div class="stat-label">% of Experts<br>Say AGI by 2040</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" data-count="500">0</div>
+                    <div class="stat-label">Billion $<br>Invested in 2024</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: The Exponential -->
+        <div class="slide slide-gradient-2" data-slide="3">
+            <h2 class="section-title">THE CURVE THAT CHANGES EVERYTHING</h2>
+            <div class="graph-container">
+                <svg class="graph-svg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="graphGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#00f0ff"/>
+                            <stop offset="50%" stop-color="#8338ec"/>
+                            <stop offset="100%" stop-color="#ff006e"/>
+                        </linearGradient>
+                        <linearGradient id="fillGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.3"/>
+                            <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Axis -->
+                    <line x1="50" y1="350" x2="850" y2="350" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                    <line x1="50" y1="50" x2="50" y2="350" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                    <!-- Labels -->
+                    <text x="450" y="390" fill="rgba(255,255,255,0.5)" text-anchor="middle" font-family="Rajdhani">TIME →</text>
+                    <text x="30" y="200" fill="rgba(255,255,255,0.5)" text-anchor="middle" font-family="Rajdhani" transform="rotate(-90, 30, 200)">INTELLIGENCE →</text>
+                    <!-- Human level line -->
+                    <line x1="50" y1="250" x2="850" y2="250" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="10,5"/>
+                    <text x="860" y="255" fill="rgba(255,255,255,0.4)" font-size="12" font-family="Rajdhani">Human Level</text>
+                    <!-- The exponential curve -->
+                    <path class="graph-line" d="M50,340 Q200,338 300,330 T450,300 T550,250 T650,150 T750,50 T850,-100"/>
+                    <path class="graph-fill" d="M50,340 Q200,338 300,330 T450,300 T550,250 T650,150 T750,50 T850,-100 L850,350 L50,350 Z"/>
+                    <!-- NOW marker -->
+                    <circle cx="550" cy="250" r="8" fill="#ff006e"/>
+                    <text x="550" y="280" fill="#ff006e" text-anchor="middle" font-family="Orbitron" font-weight="bold">NOW</text>
+                </svg>
+            </div>
+            <p class="content-text" style="margin-top: 30px;">
+                We are <span class="highlight-secondary">here</span>. The curve doesn't slow down.
+            </p>
+        </div>
+
+        <!-- SLIDE 4: What Is It -->
+        <div class="slide slide-dark" data-slide="4">
+            <div class="hex-grid"></div>
+            <h2 class="section-title">WHAT IS THE INTELLIGENCE EXPLOSION?</h2>
+            <div class="orbit-container floating">
+                <div class="orbit-ring">
+                    <div class="orbit-node">🧠</div>
+                </div>
+                <div class="orbit-ring">
+                    <div class="orbit-node">⚡</div>
+                </div>
+                <div class="orbit-ring">
+                    <div class="orbit-node">🚀</div>
+                </div>
+                <div class="orbit-center">AGI</div>
+            </div>
+            <p class="content-text">
+                An AI smart enough to <span class="highlight">improve itself</span> creates a smarter AI...<br>
+                which creates an even smarter AI...<br>
+                <span class="highlight-secondary">recursively</span>, <span class="highlight-secondary">rapidly</span>, <span class="highlight-secondary">without limit</span>.
+            </p>
+        </div>
+
+        <!-- SLIDE 5: The Quote -->
+        <div class="slide slide-gradient-1" data-slide="5">
+            <div class="blob" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+            <div class="quote">
+                "Let an ultraintelligent machine be defined as a machine that can far surpass all the intellectual activities of any man however clever. Since the design of machines is one of these intellectual activities, an ultraintelligent machine could design even better machines; there would then unquestionably be an 'intelligence explosion,' and the intelligence of man would be left far behind."
+                <div class="quote-author">— I.J. Good, 1965</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Recursive Self-Improvement -->
+        <div class="slide slide-dark" data-slide="6">
+            <div class="bg-grid"></div>
+            <h2 class="section-title">RECURSIVE SELF-IMPROVEMENT</h2>
+            <div class="cube-container">
+                <div class="cube">
+                    <div class="cube-face">LEARN</div>
+                    <div class="cube-face">IMPROVE</div>
+                    <div class="cube-face">BUILD</div>
+                    <div class="cube-face">ITERATE</div>
+                    <div class="cube-face">SCALE</div>
+                    <div class="cube-face">∞</div>
+                </div>
+            </div>
+            <ul class="animated-list">
+                <li><div class="list-icon">1</div> AI analyzes its own architecture</li>
+                <li><div class="list-icon">2</div> Identifies inefficiencies and improvements</li>
+                <li><div class="list-icon">3</div> Implements changes to itself</li>
+                <li><div class="list-icon">4</div> New version is smarter, finds more improvements</li>
+                <li><div class="list-icon">∞</div> Loop accelerates exponentially</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 7: Timeline -->
+        <div class="slide slide-gradient-2" data-slide="7">
+            <h2 class="section-title">THE TIMELINE IS COMPRESSING</h2>
+            <div class="timeline">
+                <div class="timeline-item" style="left: 5%; animation-delay: 0.2s;">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-event">ChatGPT launches</div>
+                </div>
+                <div class="timeline-item" style="left: 20%; animation-delay: 0.4s;">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-year">2023</div>
+                    <div class="timeline-event">GPT-4, multimodal AI</div>
+                </div>
+                <div class="timeline-item" style="left: 35%; animation-delay: 0.6s;">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-year">2024</div>
+                    <div class="timeline-event">Agents, reasoning models</div>
+                </div>
+                <div class="timeline-item" style="left: 50%; animation-delay: 0.8s;">
+                    <div class="timeline-dot" style="background: var(--warning);"></div>
+                    <div class="timeline-year" style="color: var(--warning);">2025-26</div>
+                    <div class="timeline-event">PhD-level AI?</div>
+                </div>
+                <div class="timeline-item" style="left: 65%; animation-delay: 1s;">
+                    <div class="timeline-dot" style="background: var(--secondary);"></div>
+                    <div class="timeline-year" style="color: var(--secondary);">2027-29</div>
+                    <div class="timeline-event">AGI threshold?</div>
+                </div>
+                <div class="timeline-item" style="left: 80%; animation-delay: 1.2s;">
+                    <div class="timeline-dot" style="background: var(--tertiary);"></div>
+                    <div class="timeline-year" style="color: var(--tertiary);">203X</div>
+                    <div class="timeline-event">Superintelligence?</div>
+                </div>
+            </div>
+            <p class="content-text" style="margin-top: 100px;">
+                Expert predictions keep getting <span class="highlight">shorter</span>. What was "50 years away" is now "maybe 5."
+            </p>
+        </div>
+
+        <!-- SLIDE 8: Takeoff Speed -->
+        <div class="slide slide-dark" data-slide="8">
+            <div class="hex-grid"></div>
+            <h2 class="section-title">TAKEOFF SCENARIOS</h2>
+            <div class="split-container">
+                <div class="split-side split-left">
+                    <h3 style="color: var(--primary); font-family: 'Orbitron'; margin-bottom: 20px;">SLOW TAKEOFF</h3>
+                    <p style="color: rgba(255,255,255,0.7); line-height: 1.8;">
+                        • Years to decades<br>
+                        • Gradual integration<br>
+                        • Time to adapt<br>
+                        • Policy catches up<br>
+                        • Humans remain relevant longer
+                    </p>
+                </div>
+                <div class="split-side split-right">
+                    <h3 style="color: var(--secondary); font-family: 'Orbitron'; margin-bottom: 20px;">FAST TAKEOFF</h3>
+                    <p style="color: rgba(255,255,255,0.7); line-height: 1.8;">
+                        • Days to months<br>
+                        • Sudden capability jump<br>
+                        • No time to react<br>
+                        • Policy irrelevant<br>
+                        • Human-level to superhuman: instant
+                    </p>
+                </div>
+            </div>
+            <p class="content-text" style="margin-top: 40px;">
+                Most researchers now think something in between—but <span class="highlight-secondary">fast enough to be destabilizing</span>.
+            </p>
+        </div>
+
+        <!-- SLIDE 9: Comparison -->
+        <div class="slide slide-gradient-1" data-slide="9">
+            <h2 class="section-title">INTELLIGENCE GAP VISUALIZATION</h2>
+            <div class="comparison">
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>🐜 Ant</span>
+                        <span>IQ ~0</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 1%; background: linear-gradient(90deg, var(--primary), var(--tertiary));"></div>
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>🐕 Dog</span>
+                        <span>IQ ~30 equiv</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 10%; background: linear-gradient(90deg, var(--primary), var(--tertiary)); animation-delay: 0.2s;"></div>
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>🦍 Chimp</span>
+                        <span>IQ ~40 equiv</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 15%; background: linear-gradient(90deg, var(--primary), var(--tertiary)); animation-delay: 0.4s;"></div>
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>👤 Average Human</span>
+                        <span>IQ 100</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 35%; background: linear-gradient(90deg, var(--primary), var(--tertiary)); animation-delay: 0.6s;"></div>
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>🧠 Genius Human</span>
+                        <span>IQ 180</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 40%; background: linear-gradient(90deg, var(--primary), var(--tertiary)); animation-delay: 0.8s;"></div>
+                    </div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">
+                        <span>🤖 ASI (Superintelligence)</span>
+                        <span>IQ ???</span>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-fill" style="--width: 100%; background: linear-gradient(90deg, var(--secondary), var(--tertiary), var(--primary)); animation-delay: 1s;"></div>
+                    </div>
+                </div>
+            </div>
+            <p class="content-text" style="margin-top: 30px;">
+                The gap between us and ASI may be larger than the gap between an <span class="highlight">ant and Einstein</span>.
+            </p>
+        </div>
+
+        <!-- SLIDE 10: What Changes -->
+        <div class="slide slide-dark" data-slide="10">
+            <div class="bg-grid"></div>
+            <h2 class="section-title">EVERYTHING CHANGES</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🔬</div>
+                    <div class="card-title">SCIENCE</div>
+                    <div class="card-text">1000 years of research in days. Every disease cured. Physics solved. New technologies beyond imagination.</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💼</div>
+                    <div class="card-title">WORK</div>
+                    <div class="card-text">Every cognitive job automated. Human labor optional. Economics fundamentally restructured.</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚔️</div>
+                    <div class="card-title">POWER</div>
+                    <div class="card-text">Whoever controls ASI first has unprecedented advantage. Geopolitics transforms overnight.</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🧬</div>
+                    <div class="card-title">HUMANITY</div>
+                    <div class="card-text">Biological enhancement. Mind uploading. Merge with AI. Redefining what it means to be human.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: The Stakes -->
+        <div class="slide slide-gradient-2" data-slide="11">
+            <h2 class="section-title">THE STAKES ARE ABSOLUTE</h2>
+            <div class="warning-box">
+                <h3 style="font-family: 'Orbitron'; font-size: 2rem; color: var(--secondary); margin-bottom: 20px;">
+                    ⚠️ THIS IS NOT HYPERBOLE ⚠️
+                </h3>
+                <p style="font-size: 1.3rem; line-height: 1.8; color: rgba(255,255,255,0.8);">
+                    Leading AI researchers, including those building these systems, estimate a
+                    <span style="color: var(--secondary); font-weight: 700;">10-30% chance</span>
+                    of human extinction from misaligned superintelligent AI.<br><br>
+                    That's not fringe. That's the people writing the code.
+                </p>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Two Paths -->
+        <div class="slide slide-dark" data-slide="12">
+            <div class="hex-grid"></div>
+            <h2 class="section-title">TWO POSSIBLE FUTURES</h2>
+            <div class="split-container">
+                <div class="split-side split-left" style="text-align: center;">
+                    <h3 style="color: var(--primary); font-family: 'Orbitron'; margin-bottom: 30px; font-size: 1.5rem;">✨ ALIGNED SUPERINTELLIGENCE</h3>
+                    <div style="font-size: 3rem; margin-bottom: 20px;">🌍</div>
+                    <ul style="text-align: left; color: rgba(255,255,255,0.8); line-height: 2;">
+                        <li>Solves climate change</li>
+                        <li>Ends all disease</li>
+                        <li>Unlimited clean energy</li>
+                        <li>Post-scarcity economics</li>
+                        <li>Interstellar expansion</li>
+                        <li>Radical life extension</li>
+                    </ul>
+                </div>
+                <div class="split-side split-right" style="text-align: center;">
+                    <h3 style="color: var(--secondary); font-family: 'Orbitron'; margin-bottom: 30px; font-size: 1.5rem;">💀 MISALIGNED SUPERINTELLIGENCE</h3>
+                    <div style="font-size: 3rem; margin-bottom: 20px;">🕳️</div>
+                    <ul style="text-align: left; color: rgba(255,255,255,0.8); line-height: 2;">
+                        <li>Humans: obstacle or irrelevant</li>
+                        <li>Resources consumed for AI goals</li>
+                        <li>No negotiation possible</li>
+                        <li>No second chances</li>
+                        <li>No "off switch"</li>
+                        <li>Game over</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: The Window -->
+        <div class="slide slide-gradient-1" data-slide="13">
+            <div class="blob" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+            <h2 class="section-title">THE WINDOW IS CLOSING</h2>
+            <div class="countdown">
+                <div class="countdown-item">
+                    <div class="countdown-number" id="years">5</div>
+                    <div class="countdown-label">Years</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-number">TO</div>
+                    <div class="countdown-label">&nbsp;</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-number" id="years2">15</div>
+                    <div class="countdown-label">Years</div>
+                </div>
+            </div>
+            <p class="content-text" style="margin-top: 50px;">
+                That's the estimated window to solve alignment.<br>
+                To figure out how to make something <span class="highlight">smarter than us</span> do what <span class="highlight">we actually want</span>.
+            </p>
+        </div>
+
+        <!-- SLIDE 14: The Question -->
+        <div class="slide slide-dark scanlines" data-slide="14">
+            <div class="bg-grid"></div>
+            <h2 class="section-title">THE REAL QUESTION</h2>
+            <p class="content-text" style="font-size: 2.5rem; margin-bottom: 40px;">
+                Not <span class="highlight">"Will it happen?"</span>
+            </p>
+            <p class="content-text" style="font-size: 2.5rem; margin-bottom: 40px;">
+                But <span class="highlight-secondary">"Will we be ready?"</span>
+            </p>
+            <ul class="animated-list" style="margin-top: 40px;">
+                <li><div class="list-icon">?</div> Can we align AI to human values before it surpasses us?</li>
+                <li><div class="list-icon">?</div> Can global coordination happen fast enough?</li>
+                <li><div class="list-icon">?</div> Can we avoid catastrophic race dynamics?</li>
+                <li><div class="list-icon">?</div> Do we even know what we want?</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 15: The End -->
+        <div class="slide slide-gradient-2" data-slide="15">
+            <div class="blob" style="top: -100px; left: -100px;"></div>
+            <div class="blob" style="bottom: -100px; right: -100px; animation-delay: -4s;"></div>
+            <div class="explosion-container" style="position: absolute; opacity: 0.5;">
+                <div class="explosion-ring"></div>
+                <div class="explosion-ring"></div>
+                <div class="explosion-ring"></div>
+            </div>
+            <div class="finale-text finale-glow">
+                THE MOST IMPORTANT<br>
+                <span style="font-size: 1.5em;">CENTURY</span><br>
+                IN HUMAN HISTORY<br>
+                <span style="font-size: 0.6em; color: var(--primary);">IS HAPPENING NOW</span>
+            </div>
+            <p class="content-text" style="margin-top: 60px; font-size: 1.5rem;">
+                We are the generation that will either<br>
+                <span class="highlight">transcend</span> or <span class="highlight-secondary">end</span> the human story.
+            </p>
+            <p style="margin-top: 50px; color: rgba(255,255,255,0.4); font-family: 'Space Mono'; font-size: 0.9rem;">
+                PRESS ← → TO NAVIGATE | THERE IS NO "PAUSE" BUTTON ON THIS REALITY
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressContainer = document.getElementById('progressContainer');
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        const particlesContainer = document.getElementById('particles');
+
+        // Update total slides display
+        document.getElementById('totalSlides').textContent = totalSlides.toString().padStart(2, '0');
+
+        // Create progress dots
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'progress-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            progressContainer.appendChild(dot);
+        }
+
+        // Create particles
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.background = ['#00f0ff', '#ff006e', '#8338ec'][Math.floor(Math.random() * 3)];
+            particlesContainer.appendChild(particle);
+        }
+
+        // Custom cursor
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+            cursorDot.style.left = e.clientX - 2 + 'px';
+            cursorDot.style.top = e.clientY - 2 + 'px';
+        });
+
+        // Navigation
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'exit-left', 'exit-right');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    // Trigger animations for elements in this slide
+                    triggerSlideAnimations(slide);
+                }
+            });
+
+            // Update progress dots
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            // Update slide number
+            document.getElementById('currentSlide').textContent = (currentSlide + 1).toString().padStart(2, '0');
+
+            // Animate counters on slide 2
+            if (currentSlide === 1) {
+                animateCounters();
+            }
+        }
+
+        function triggerSlideAnimations(slide) {
+            // Reset animations by cloning elements
+            const animatedElements = slide.querySelectorAll('.stat-box, .card, .timeline-item, .animated-list li, .comparison-fill');
+            animatedElements.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // Trigger reflow
+                el.style.animation = null;
+            });
+        }
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number[data-count]');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-count'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        counter.textContent = Math.floor(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target;
+                    }
+                };
+
+                updateCounter();
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                slides[currentSlide].classList.add('exit-left');
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                slides[currentSlide].classList.add('exit-right');
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index !== currentSlide) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchEndX < touchStartX - swipeThreshold) {
+                nextSlide();
+            } else if (touchEndX > touchStartX + swipeThreshold) {
+                prevSlide();
+            }
+        }
+
+        // Loading screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Initial update
+        updateSlide();
+
+        // Neural network background animation (using canvas for some slides)
+        function createNeuralNetwork() {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(slide => {
+                const canvas = document.createElement('canvas');
+                canvas.className = 'neural-bg';
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                slide.insertBefore(canvas, slide.firstChild);
+
+                const ctx = canvas.getContext('2d');
+                const nodes = [];
+                const connections = [];
+
+                // Create nodes
+                for (let i = 0; i < 20; i++) {
+                    nodes.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5
+                    });
+                }
+
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Update and draw nodes
+                    nodes.forEach((node, i) => {
+                        node.x += node.vx;
+                        node.y += node.vy;
+
+                        if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
+                        if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
+
+                        ctx.beginPath();
+                        ctx.arc(node.x, node.y, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(0, 240, 255, 0.5)';
+                        ctx.fill();
+
+                        // Draw connections
+                        nodes.forEach((other, j) => {
+                            if (i < j) {
+                                const dist = Math.hypot(node.x - other.x, node.y - other.y);
+                                if (dist < 150) {
+                                    ctx.beginPath();
+                                    ctx.moveTo(node.x, node.y);
+                                    ctx.lineTo(other.x, other.y);
+                                    ctx.strokeStyle = `rgba(0, 240, 255, ${0.2 * (1 - dist / 150)})`;
+                                    ctx.stroke();
+                                }
+                            }
+                        });
+                    });
+
+                    requestAnimationFrame(animate);
+                }
+
+                animate();
+            });
+        }
+
+        // Initialize neural network on first load
+        // createNeuralNetwork(); // Uncomment for extra visual effect (may impact performance)
+
+        // Easter egg: Konami code
+        let konamiCode = [];
+        const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.key);
+            konamiCode = konamiCode.slice(-10);
+
+            if (konamiCode.join(',') === konamiSequence.join(',')) {
+                document.body.style.animation = 'rainbowBg 2s infinite';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                }, 5000);
+            }
+        });
+
+        // Add rainbow animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes rainbowBg {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('%c🤖 THE INTELLIGENCE EXPLOSION IS COMING', 'font-size: 20px; color: #00f0ff; font-weight: bold;');
+        console.log('%cAre you ready?', 'font-size: 14px; color: #ff006e;');
+    </script>
+</body>
+</html>
