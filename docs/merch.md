@@ -19,3 +19,9 @@ Copy a figure block in `public/merch/flyers/index.html` to add another flyer. Us
 Edit `public/merch/style.css` to change the appearance of both tabs. If the submission form changes, update its links on both pages.
 
 The page lived at `/gallery/` from Nov 10 to Dec 2, 2026. `/gallery/` and `/gallery/flyers/` redirect to their `/merch/` equivalents.
+
+## Daily submissions task
+
+A cloud scheduled task ("Merch gallery: daily submissions") runs once a day. It reads the form's responses sheet, adds submissions that check out (a real AI safety student group, and an image that is clearly that group's merch or flyer) to the right tab, and pushes to main. It messages Harry on Slack when it adds or skips something.
+
+`docs/merch-submissions.json` is its ledger: one entry per sheet row it has handled, with the row's timestamp and `added` or `skipped`. Remove an entry to have the task look at that row again. Adding items by hand still works; the task only looks at sheet rows that are not in the ledger.
